@@ -1,6 +1,6 @@
 {
- "version": "1.0.0",
+ "version": "1.0.1",
  "minShell": "1.0.0",
- "sha256": "b6fcb9f95526618112dd1524111a50dbb55af9a38d741574731be8fededca44c",
- "notes": "The first installed version"
+ "sha256": "9077fb6fdeead275b772bdabf0afa256a3eddc5815b13e04123e8cf02bb50b69",
+ "notes": "Messages now say computer instead of browser"
 }
