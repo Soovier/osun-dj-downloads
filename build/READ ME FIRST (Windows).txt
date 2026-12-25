@@ -1,0 +1,13 @@
+OSUN DJ for Windows
+
+1. Double-click the OSUN-DJ-Setup file.
+2. If Windows shows "Windows protected your PC", click "More info" and then
+   "Run anyway". It says so because the app has no paid signature yet.
+3. OSUN DJ opens by itself and is on your desktop and in the Start menu.
+
+New versions arrive by themselves. You can also press
+Settings > Backup and health > Look for updates.
+
+Songs, cues and crates you made in the browser version do not move by
+themselves. There, press Settings > Backup and health > Save everything to a
+file. Here, press "Bring it back from a file", then add the songs again.

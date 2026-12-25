@@ -1,0 +1,75 @@
+# Packs the installers on real Windows and Mac computers, tries them there, and puts them under Releases.
+# Runs when the app's shell changes. A new page (page/) does not need it: installed apps fetch that by themselves.
+name: Pack
+on:
+  push: { branches: [main], paths: ['desktop/**', 'build/**', 'package.json', 'tools/**', '.github/workflows/pack.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: pack }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run win
+      - name: Install it silently, the way a double-click does
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem dist/OSUN-DJ-Setup-*.exe | Select-Object -First 1
+          Start-Process -Wait $f.FullName -ArgumentList '/S'
+          Get-ChildItem "$env:LOCALAPPDATA/Programs/osun-dj" | Select-Object Name, Length
+          Test-Path "$env:USERPROFILE/Desktop/OSUN DJ.lnk"
+      - name: Try the installed app
+        shell: pwsh
+        env: { EXTRA: '--disable-audio-output', SHOT: windows.png }
+        run: node tools/test.mjs "$env:LOCALAPPDATA/Programs/osun-dj/OSUN DJ.exe"
+      - name: Try replacing the installed exe with a newer one
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --publish never "-c.extraMetadata.version=1.0.99" "-c.directories.output=dist-next"
+          node tools/test-shell.mjs
+      - name: Zip it
+        shell: pwsh
+        run: |
+          Copy-Item 'build/READ ME FIRST (Windows).txt' 'dist/READ ME FIRST.txt'
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          Compress-Archive -Path "dist/OSUN-DJ-Setup-$v.exe", 'dist/READ ME FIRST.txt' -DestinationPath "dist/OSUN-DJ-Windows-$v.zip"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: windows, path: "dist/OSUN-DJ-*\ndist/latest.yml\n*.png", if-no-files-found: ignore }
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run mac
+      - run: codesign --verify --deep --strict --verbose=2 "dist/mac/OSUN DJ-darwin-arm64/OSUN DJ.app"
+      - name: Try it
+        env: { EXTRA: '--disable-audio-output', SHOT: mac.png }
+        run: node tools/test.mjs "$PWD/dist/mac/OSUN DJ-darwin-arm64/OSUN DJ.app/Contents/MacOS/OSUN DJ"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: mac, path: "dist/OSUN-DJ-*\n*.png", if-no-files-found: ignore }
+  release:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: got, merge-multiple: true }
+      - run: |
+          v=v$(jq -r .version package.json)
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v is out already. Raise the version in package.json to release this."; exit 0; fi
+          find got -type f
+          mapfile -t f < <(find got -type f ! -name '*.png')
+          gh release create "$v" --draft --target "$GITHUB_SHA" --title "OSUN DJ ${v#v}" --notes "Windows: take OSUN-DJ-Windows. Mac: take OSUN-DJ-Mac-Apple-chip (M1 and newer) or OSUN-DJ-Mac-Intel. The READ ME FIRST inside says how to open it." "${f[@]}"
+          gh release edit "$v" --draft=false --latest

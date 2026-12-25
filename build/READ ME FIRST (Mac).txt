@@ -1,0 +1,15 @@
+OSUN DJ for Mac
+
+1. Drag "OSUN DJ" into your Applications folder.
+2. Open the Terminal app, paste this line and press Return:
+
+   xattr -dr com.apple.quarantine "/Applications/OSUN DJ.app"
+
+3. Open OSUN DJ from Applications.
+
+Step 2 is needed once. The app is not signed with an Apple developer account
+yet, and macOS blocks downloaded apps that are not. Only do this for a copy
+that you got from OSUN DJ yourself.
+
+New versions of the app arrive by themselves. You can also press
+Settings > Backup and health > Look for updates.

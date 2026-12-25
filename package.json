@@ -1,0 +1,69 @@
+{
+  "name": "osun-dj",
+  "productName": "OSUN DJ",
+  "version": "1.0.0",
+  "description": "OSUN DJ for Windows and Mac",
+  "author": "OSUN DJ",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "desktop/main.js",
+  "osun": {
+    "updates": "https://raw.githubusercontent.com/Soovier/osun-dj-downloads/main/page/"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tools/test.mjs",
+    "win": "electron-builder --win --x64 --publish never",
+    "mac": "node tools/mac.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^2.1.3",
+    "@electron/packager": "^20.3.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "com.osundj.app",
+    "productName": "OSUN DJ",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "page/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Soovier",
+      "repo": "osun-dj-downloads"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "OSUN-DJ-Setup-${version}.${ext}",
+      "createDesktopShortcut": true,
+      "shortcutName": "OSUN DJ",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
